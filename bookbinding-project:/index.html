@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sixty Steps · A Digital Folio on the Craft of Fine Bookbinding</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#2a1d12;
+  --ink-soft:#4a382a;
+  --paper:#f3e9d2;
+  --paper-deep:#e8d9b6;
+  --leather:#5a2418;
+  --leather-deep:#3a1408;
+  --gilt:#c9a24a;
+  --gilt-bright:#e8c668;
+  --rule:#8a6a3a;
+  --gloss-bg:#ebdcb7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'EB Garamond',Georgia,serif;
+  background:radial-gradient(ellipse at 50% 0%, #2a1810 0%, #14080a 60%, #0a0405 100%);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:30px 16px 60px;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,220,160,.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(255,200,120,.03) 0%, transparent 40%);
+  z-index:0;
+}
+header.title-bar{
+  color:var(--gilt);
+  font-family:'IM Fell English SC',serif;
+  letter-spacing:.18em;
+  font-size:.85rem;
+  margin-bottom:18px;
+  text-align:center;
+  z-index:2;
+  position:relative;
+}
+header.title-bar .ornament{color:var(--gilt-bright);margin:0 .5em}
+
+/* intro overlay */
+.intro-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(10,4,5,.82);
+  backdrop-filter:blur(6px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+  padding:24px;
+}
+.intro-overlay.hidden{display:none}
+.intro-card{
+  max-width:540px;
+  background:var(--paper);
+  color:var(--ink);
+  padding:34px 38px;
+  border:2px double var(--gilt);
+  box-shadow:0 30px 80px rgba(0,0,0,.65);
+  text-align:center;
+  position:relative;
+}
+.intro-card::before{
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px solid rgba(138,106,58,.55);
+  pointer-events:none;
+}
+.intro-card h1{
+  font-family:'IM Fell English SC',serif;
+  letter-spacing:.08em;
+  font-size:1.7rem;
+  margin-bottom:.6em;
+}
+.intro-card p{
+  font-size:1.02rem;
+  line-height:1.5;
+  margin-bottom:.8em;
+}
+.intro-orn{
+  color:var(--gilt);
+  font-size:1.7rem;
+  margin-bottom:.3em;
+}
+.intro-card button{
+  margin-top:1em;
+  font-family:'IM Fell English SC',serif;
+  letter-spacing:.14em;
+  background:var(--leather);
+  color:var(--gilt-bright);
+  border:1px solid var(--gilt);
+  padding:.65em 1.5em;
+  cursor:pointer;
+}
+.intro-card button:hover{background:var(--leather-deep)}
+
+/* book */
+.book-stage{
+  perspective:2400px;
+  width:min(1100px,100%);
+  aspect-ratio:11/7;
+  position:relative;
+  z-index:2;
+}
+.book{
+  position:relative;
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  box-shadow:0 30px 60px rgba(0,0,0,.6),0 60px 120px rgba(0,0,0,.4);
+}
+.book::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:50%;
+  width:3px;
+  background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.5) 8%,rgba(0,0,0,.7) 50%,rgba(0,0,0,.5) 92%,transparent 100%);
+  transform:translateX(-50%);
+  z-index:50;
+  pointer-events:none;
+}
+.page{
+  position:absolute;
+  top:0;
+  left:0;
+  width:50%;
+  height:100%;
+  transform-origin:right center;
+  transform-style:preserve-3d;
+  transition:transform .9s cubic-bezier(.45,.05,.25,1);
+  cursor:pointer;
+}
+.page.flipped{transform:rotateY(-180deg)}
+.face{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  background:var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(120,90,40,.08) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  padding:40px 44px 36px;
+  overflow:hidden;
+  color:var(--ink);
+}
+.face.front{box-shadow:inset 6px 0 14px -6px rgba(0,0,0,.35)}
+.face.back{
+  transform:rotateY(180deg);
+  box-shadow:inset -6px 0 14px -6px rgba(0,0,0,.35);
+}
+.static-left,.static-right{
+  position:absolute;
+  top:0;
+  width:50%;
+  height:100%;
+  z-index:0;
+}
+.static-left{left:0}
+.static-right{right:0}
+
+/* cover */
+.cover-front{
+  background:
+    radial-gradient(ellipse at 30% 30%,#6e2e1f 0%,var(--leather) 35%,var(--leather-deep) 100%) !important;
+  background-image:
+    radial-gradient(ellipse at 30% 30%,#6e2e1f 0%,#5a2418 40%,#3a1408 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .15 0 0 0 0 .05 0 0 0 0 .02 0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-blend-mode:multiply;
+  color:var(--gilt);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:50px 60px;
+}
+.cover-front::before{
+  content:"";
+  position:absolute;
+  inset:24px;
+  border:2px double var(--gilt);
+  pointer-events:none;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.4);
+}
+.cover-front::after{
+  content:"";
+  position:absolute;
+  inset:36px;
+  border:1px solid var(--gilt);
+  opacity:.6;
+  pointer-events:none;
+}
+.cover-front h1{
+  font-family:'IM Fell English SC',serif;
+  font-size:clamp(2rem,4.5vw,3.4rem);
+  letter-spacing:.08em;
+  line-height:1.1;
+  margin-bottom:.4em;
+  text-shadow:0 1px 0 rgba(0,0,0,.5);
+  color:var(--gilt-bright);
+}
+.cover-front .sub{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:1.1rem;
+  color:var(--gilt);
+  margin-top:.5em;
+  letter-spacing:.04em;
+}
+.cover-front .ornament{
+  font-size:2rem;
+  margin:1.4em 0 1em;
+  color:var(--gilt-bright);
+}
+.cover-front .author{
+  font-family:'IM Fell English SC',serif;
+  font-size:.85rem;
+  letter-spacing:.2em;
+  margin-top:1em;
+  opacity:.85;
+}
+
+/* typography */
+.face h2{
+  font-family:'IM Fell English SC',serif;
+  font-size:1.4rem;
+  letter-spacing:.06em;
+  color:var(--ink);
+  margin-bottom:.5em;
+  text-align:center;
+}
+.face h3{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:600;
+  font-size:1.25rem;
+  color:var(--ink);
+  margin-bottom:.6em;
+}
+.face p{
+  font-size:1rem;
+  line-height:1.55;
+  color:var(--ink);
+  margin-bottom:.7em;
+  text-align:justify;
+  hyphens:auto;
+}
+.face p.lead::first-letter{
+  font-family:'IM Fell English SC',serif;
+  float:left;
+  font-size:3.4rem;
+  line-height:.85;
+  padding:.05em .12em 0 0;
+  color:var(--leather);
+}
+.face blockquote{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:1.02rem;
+  line-height:1.45;
+  color:var(--ink-soft);
+  border-left:2px solid var(--gilt);
+  padding:.4em 0 .4em 1em;
+  margin:.6em 0 .8em;
+}
+.face blockquote .attr{
+  display:block;
+  font-style:normal;
+  font-family:'IM Fell English SC',serif;
+  font-size:.7rem;
+  letter-spacing:.12em;
+  color:var(--ink-soft);
+  margin-top:.3em;
+  opacity:.8;
+}
+.gloss{
+  margin-top:.8em;
+  padding:.55em .8em;
+  background:var(--gloss-bg);
+  border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+  font-size:.83rem;
+  line-height:1.4;
+  color:var(--ink-soft);
+  font-style:italic;
+  position:relative;
+}
+.gloss::before{
+  content:"❦";
+  position:absolute;
+  top:-.7em;
+  left:.6em;
+  background:var(--gloss-bg);
+  color:var(--gilt);
+  padding:0 .3em;
+  font-style:normal;
+  font-size:.9rem;
+}
+.gloss .cite{
+  font-family:'IM Fell English SC',serif;
+  font-style:normal;
+  font-size:.7rem;
+  letter-spacing:.1em;
+  color:var(--leather);
+  white-space:nowrap;
+}
+.rule{
+  text-align:center;
+  color:var(--rule);
+  font-size:1.1rem;
+  margin:.5em 0 .7em;
+  letter-spacing:.4em;
+  opacity:.7;
+}
+.pg-num{
+  position:absolute;
+  bottom:18px;
+  font-family:'IM Fell English SC',serif;
+  font-size:.7rem;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  opacity:.65;
+}
+.pg-num.left{left:44px}
+.pg-num.right{right:44px}
+.step-tag{
+  display:inline-block;
+  font-family:'IM Fell English SC',serif;
+  font-size:.7rem;
+  letter-spacing:.18em;
+  color:var(--leather);
+  border-bottom:1px solid var(--rule);
+  padding-bottom:.2em;
+  margin-bottom:.7em;
+}
+
+/* pages and images */
+.titlepage{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:60px 50px;
+}
+.titlepage h1{
+  font-family:'IM Fell English SC',serif;
+  font-size:2.2rem;
+  letter-spacing:.08em;
+  line-height:1.1;
+  color:var(--ink);
+  margin-bottom:.3em;
+}
+.titlepage .lede{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:1.15rem;
+  color:var(--ink-soft);
+  margin-bottom:1.5em;
+  max-width:80%;
+  text-align:center;
+}
+.titlepage .rule-fancy{
+  width:60%;
+  height:14px;
+  background-image:linear-gradient(to right,transparent 0,var(--rule) 30%,var(--rule) 70%,transparent 100%);
+  background-size:100% 1px;
+  background-position:0 50%;
+  background-repeat:no-repeat;
+  margin:1em 0;
+  position:relative;
+}
+.titlepage .rule-fancy::after{
+  content:"❦";
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  background:var(--paper);
+  color:var(--gilt);
+  padding:0 .5em;
+}
+.titlepage .by{
+  font-style:italic;
+  color:var(--ink-soft);
+  margin-top:1em;
+}
+.titlepage .author{
+  font-family:'IM Fell English SC',serif;
+  letter-spacing:.18em;
+  font-size:.95rem;
+  color:var(--ink);
+  margin-top:.4em;
+}
+.titlepage .imprint{
+  margin-top:auto;
+  padding-top:2em;
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:.85rem;
+  color:var(--ink-soft);
+  text-align:center;
+}
+.frontispiece{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:50px;
+}
+.frontispiece .plate{
+  width:84%;
+  height:62%;
+  margin:0 auto 1.4em;
+}
+.frontispiece h2{
+  font-family:'IM Fell English SC',serif;
+  font-size:1.6rem;
+  letter-spacing:.1em;
+  margin-bottom:.3em;
+}
+.frontispiece .latin{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:1rem;
+  text-align:center;
+}
+.plate{
+  width:100%;
+  height:60%;
+  background-size:cover;
+  background-position:center;
+  border:1px solid var(--rule);
+  box-shadow:0 4px 14px rgba(60,30,10,.25);
+  margin-bottom:.8em;
+  filter:sepia(.15) saturate(.92);
+}
+.plate.tall{height:72%}
+.plate-caption{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:.82rem;
+  text-align:center;
+  color:var(--ink-soft);
+  line-height:1.3;
+}
+.plate-caption .roman{
+  font-family:'IM Fell English SC',serif;
+  font-style:normal;
+  letter-spacing:.12em;
+  margin-right:.4em;
+}
+.argument-page{
+  background:radial-gradient(ellipse at 50% 50%,var(--paper) 0%,var(--paper-deep) 100%);
+}
+.conclusion-orn{
+  text-align:center;
+  color:var(--gilt);
+  font-size:1.6rem;
+  margin:1em 0;
+}
+.works-cited p{
+  font-size:.9rem;
+  text-indent:-22px;
+  padding-left:22px;
+  margin-bottom:.75em;
+  text-align:left;
+  line-height:1.35;
+}
+.process-archive p{font-size:.94rem}
+.mini-gallery{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:1em 0 .8em;
+}
+.mini-gallery figure{margin:0}
+.mini-gallery figure.wide{grid-column:1/-1}
+.mini-plate{
+  width:100%;
+  height:92px;
+  background-size:cover;
+  background-position:center;
+  border:1px solid var(--rule);
+  box-shadow:0 3px 10px rgba(60,30,10,.22);
+  filter:sepia(.12) saturate(.9);
+}
+.personal-plate{height:105px}
+.mini-gallery figcaption{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:.74rem;
+  line-height:1.2;
+  text-align:center;
+  color:var(--ink-soft);
+  margin-top:.35em;
+}
+.archive-note{
+  font-family:'Cormorant Garamond',serif !important;
+  font-style:italic;
+  font-size:.8rem !important;
+  line-height:1.3 !important;
+  text-align:center !
